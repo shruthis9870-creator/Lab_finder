@@ -147,3 +147,161 @@ test('checkAvailability supports status, block, and search filtering', async () 
   assert.equal(availableOnly.labs.length, 1)
   assert.equal(availableOnly.labs[0].id, 'LAB02')
 })
+
+test('checkAvailability returns all conflicting schedules for a laboratory', async () => {
+  const mockClient = createMockSupabase({
+    laboratories: [
+      { id: 'LAB01', name: 'Computer Lab 1', block: 'Block A', is_active: true },
+      { id: 'LAB02', name: 'AI Lab', block: 'Block B', is_active: true },
+    ],
+    schedules: [
+      {
+        id: 1,
+        lab_id: 'LAB01',
+        weekday: 'Thursday',
+        start_time: '09:00:00',
+        end_time: '10:00:00',
+      },
+      {
+        id: 2,
+        lab_id: 'LAB01',
+        weekday: 'Thursday',
+        start_time: '10:30:00',
+        end_time: '11:30:00',
+      },
+    ],
+  })
+
+  const service = createLabService({
+    getReadClient: () => mockClient,
+    getWriteClient: () => mockClient,
+  })
+
+  const result = await service.checkAvailability({
+    weekday: 'Thursday',
+    startTime: '09:30',
+    endTime: '11:00',
+  })
+
+  const lab = result.labs.find(item => item.id === 'LAB01')
+
+  assert.equal(lab.status, 'Occupied')
+  assert.equal(lab.conflictingSchedules.length, 2)
+})
+
+test('checkAvailability returns only occupied laboratories when Occupied filter is selected', async () => {
+  const mockClient = createMockSupabase({
+    laboratories: [
+      { id: 'LAB01', name: 'Computer Lab', block: 'Block A', is_active: true },
+      { id: 'LAB02', name: 'AI Lab', block: 'Block B', is_active: true },
+      { id: 'LAB03', name: 'Electronics Lab', block: 'Block A', is_active: true },
+    ],
+    schedules: [
+      {
+        id: 1,
+        lab_id: 'LAB01',
+        weekday: 'Friday',
+        start_time: '09:00:00',
+        end_time: '11:00:00',
+      },
+      {
+        id: 2,
+        lab_id: 'LAB03',
+        weekday: 'Friday',
+        start_time: '10:00:00',
+        end_time: '12:00:00',
+      },
+    ],
+  })
+
+  const service = createLabService({
+    getReadClient: () => mockClient,
+    getWriteClient: () => mockClient,
+  })
+
+  const result = await service.checkAvailability({
+    weekday: 'Friday',
+    startTime: '10:00',
+    endTime: '10:30',
+    status: 'Occupied',
+  })
+
+  assert.equal(result.labs.length, 2)
+  assert.ok(result.labs.every(lab => lab.status === 'Occupied'))
+
+  // Summary should still include all three active laboratories.
+  assert.equal(result.summary.totalLabs, 3)
+  assert.equal(result.summary.occupiedCount, 2)
+  assert.equal(result.summary.availableCount, 1)
+})
+
+test('checkAvailability filters laboratories by block and search independently', async () => {
+  const mockClient = createMockSupabase({
+    laboratories: [
+      { id: 'LAB01', name: 'Computer Lab 1', block: 'Block A', is_active: true },
+      { id: 'LAB02', name: 'AI & ML Lab', block: 'Block B', is_active: true },
+      { id: 'LAB03', name: 'Computer Lab 2', block: 'Block B', is_active: true },
+    ],
+    schedules: [],
+  })
+
+  const service = createLabService({
+    getReadClient: () => mockClient,
+    getWriteClient: () => mockClient,
+  })
+
+  const blockResult = await service.checkAvailability({
+    weekday: 'Monday',
+    startTime: '09:00',
+    endTime: '10:00',
+    block: 'Block B',
+  })
+
+  assert.deepEqual(
+    blockResult.labs.map(lab => lab.id).sort(),
+    ['LAB02', 'LAB03'],
+  )
+
+  const searchResult = await service.checkAvailability({
+    weekday: 'Monday',
+    startTime: '09:00',
+    endTime: '10:00',
+    search: 'AI',
+  })
+
+  assert.deepEqual(
+    searchResult.labs.map(lab => lab.id),
+    ['LAB02'],
+  )
+})
+
+test('checkAvailability excludes inactive laboratories', async () => {
+  const mockClient = createMockSupabase({
+    laboratories: [
+      { id: 'LAB01', name: 'Computer Lab', block: 'Block A', is_active: true },
+      { id: 'LAB02', name: 'AI Lab', block: 'Block B', is_active: false },
+      { id: 'LAB03', name: 'Electronics Lab', block: 'Block C', is_active: true },
+    ],
+    schedules: [],
+  })
+
+  const service = createLabService({
+    getReadClient: () => mockClient,
+    getWriteClient: () => mockClient,
+  })
+
+  const result = await service.checkAvailability({
+    weekday: 'Monday',
+    startTime: '09:00',
+    endTime: '10:00',
+  })
+
+  assert.equal(result.summary.totalLabs, 2)
+  assert.equal(result.labs.length, 2)
+
+  assert.ok(result.labs.every(lab => lab.id !== 'LAB02'))
+  assert.deepEqual(
+    result.labs.map(lab => lab.id).sort(),
+    ['LAB01', 'LAB03'],
+  )
+})
