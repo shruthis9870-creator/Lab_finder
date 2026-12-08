@@ -1,0 +1,224 @@
+
+.timetable-page {
+  padding: 30px;
+  color: #29243b;
+}
+
+.timetable-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.timetable-heading h1 {
+  font-size: 30px;
+  margin: 5px 0;
+}
+
+.timetable-heading p {
+  color: #858094;
+}
+
+.timetable-subtitle {
+  color: #7954d6 !important;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.week-badge {
+  background: #eee8ff;
+  color: #7149cb;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.timetable-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.timetable-stat {
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  box-shadow: 0 3px 15px #2113440b;
+}
+
+.timetable-stat span {
+  color: #858094;
+  font-size: 14px;
+}
+
+.timetable-stat h2 {
+  font-size: 28px;
+  margin: 10px 0 0;
+  color: #7149cb;
+}
+
+.day-selector {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.day-btn {
+  border: 1px solid #e5e0ef;
+  background: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #625d70;
+  font-weight: 600;
+}
+
+.day-btn:hover,
+.active-day {
+  background: #7652d5;
+  color: white;
+  border-color: #7652d5;
+}
+
+.schedule-section {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 3px 15px #2113440b;
+}
+
+.schedule-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.schedule-title h2 {
+  margin: 0 0 6px;
+}
+
+.schedule-title p {
+  color: #858094;
+  font-size: 13px;
+}
+
+.occupied-label {
+  color: #d97735;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.session-card {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 20px;
+  border: 1px solid #eeeaf5;
+  border-left: 4px solid #d97735;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.session-time {
+  min-width: 95px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.session-time strong {
+  color: #7149cb;
+  font-size: 17px;
+}
+
+.session-time span {
+  font-size: 12px;
+  color: #858094;
+}
+
+.session-info {
+  flex: 1;
+}
+
+.lab-tag {
+  display: inline-block;
+  background: #eee8ff;
+  color: #7149cb;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.session-info h3 {
+  margin: 8px 0 5px;
+  font-size: 16px;
+}
+
+.session-info p {
+  margin: 4px 0;
+  color: #858094;
+  font-size: 13px;
+}
+
+.session-status {
+  background: #fff0e5;
+  color: #c56b2c;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.empty-schedule {
+  text-align: center;
+  padding: 45px 15px;
+  color: #858094;
+}
+
+.empty-schedule h3 {
+  color: #514b60;
+}
+
+@media (max-width: 650px) {
+  .timetable-page {
+    padding: 18px;
+  }
+
+  .timetable-heading h1 {
+    font-size: 23px;
+  }
+
+  .timetable-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .day-selector {
+    gap: 7px;
+  }
+
+  .day-btn {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .session-card {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .session-status {
+    margin-left: auto;
+  }
+}
