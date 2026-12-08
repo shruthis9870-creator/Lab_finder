@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { fetchAvailability } from '../services/api'
+import './Search.css'
 
 function Search() {
   const [weekday, setWeekday] = useState('')
