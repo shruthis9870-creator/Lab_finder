@@ -17,6 +17,7 @@ function App() {
 
   const available = labs.filter(lab => lab.status === 'Available').length
   const occupied = labs.filter(lab => lab.status === 'Occupied').length
+  const availabilityPercentage = Math.round((available / labs.length) * 100)
 
   const filteredLabs = labs.filter(lab => {
     const matchesSearch =
@@ -62,6 +63,20 @@ function App() {
           </div>
         </section>
 
+        <section className="availability-overview">
+  <p>Overall Lab Availability</p>
+  <h2>{availabilityPercentage}% Available</h2>
+
+  <div className="availability-bar">
+    <div
+      className="availability-fill"
+      style={{ width: `${availabilityPercentage}%` }}
+    ></div>
+  </div>
+
+  <small>{available} out of {labs.length} laboratories are available</small>
+</section>
+        
         <section className="stats">
           <div className="stat-card">
             <div className="stat-icon purple">▦</div>
@@ -113,8 +128,8 @@ function App() {
                   <div className="lab-card-top">
                     <span className="lab-symbol">⌘</span>
                     <span className={`status ${lab.status.toLowerCase()}`}>
-                      {lab.status}
-                    </span>
+  {lab.status === 'Available' ? '✓ Available' : '● Occupied'}
+</span>
                   </div>
 
                   <p className="lab-id">{lab.id}</p>
