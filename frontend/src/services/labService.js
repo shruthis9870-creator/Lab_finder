@@ -49,6 +49,29 @@ export async function fetchSchedulesByWeekday(weekday) {
 }
 
 /**
+ * Fetches schedule records from `lab_schedules` for a specific laboratory ID.
+ */
+export async function fetchSchedulesByLab(labId) {
+  const normalizedLabId = typeof labId === 'string' ? labId.trim() : ''
+  if (!normalizedLabId) {
+    throw new Error('A valid labId is required.')
+  }
+
+  const { data, error } = await supabase
+    .from('lab_schedules')
+    .select('id, lab_id, weekday, start_time, end_time, course_code, subject_name, instructor, batch')
+    .eq('lab_id', normalizedLabId)
+    .order('weekday', { ascending: true })
+    .order('start_time', { ascending: true })
+
+  if (error) {
+    throw new Error(`Unable to load schedules for ${normalizedLabId}: ${error.message}`)
+  }
+
+  return data ?? []
+}
+
+/**
  * Fetches all schedule records from `lab_schedules` ordered by start time.
  */
 export async function fetchAllSchedules() {
