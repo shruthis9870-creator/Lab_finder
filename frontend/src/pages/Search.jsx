@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { fetchAvailability } from '../services/api'
 
 function Search() {
   const [weekday, setWeekday] = useState('')
@@ -9,8 +10,9 @@ function Search() {
   const [error, setError] = useState('')
   const [results, setResults] = useState([])
   const [hasSearched, setHasSearched] = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  const handleSearch = (e) => {
+  const handleSearch = async (e) => {
     e.preventDefault()
 
     if (!weekday || !startTime || !endTime) {
@@ -24,33 +26,31 @@ function Search() {
     }
 
     setError('')
-setHasSearched(true)
+    setLoading(true)
+    setHasSearched(false)
 
-const sampleLabs = [
-  {
-    id: 'LAB01',
-    name: 'Computer Lab 1',
-    block: 'Block A',
-    floor: '1st Floor',
-    status: 'Available'
-  },
-  {
-    id: 'LAB03',
-    name: 'AI & ML Lab',
-    block: 'Block B',
-    floor: '1st Floor',
-    status: 'Available'
-  }
-]
+    try {
+      const data = await fetchAvailability({
+        weekday,
+        startTime,
+        endTime,
+      })
 
-const filteredLabs = selectedLab === 'All'
-  ? sampleLabs
-  : sampleLabs.filter(lab => lab.id === selectedLab)
+      const filteredLabs =
+        selectedLab === 'All'
+          ? data.labs
+          : data.labs.filter((lab) => lab.id === selectedLab)
 
-setResults(filteredLabs)
+      setResults(filteredLabs)
+      setHasSearched(true)
+    } catch (error) {
+      setError(error.message || 'Something went wrong.')
+    } finally {
+      setLoading(false)
+    }
   }
 
-const handleReset = () => {
+  const handleReset = () => {
     setWeekday('')
     setStartTime('')
     setEndTime('')
@@ -65,14 +65,18 @@ const handleReset = () => {
       <div className="search-header">
         <p>LABORATORY MANAGEMENT</p>
         <h1>Find Available Laboratories</h1>
-        <span>Search for laboratories based on your preferred schedule.</span>
+        <span>
+          Search for laboratories based on your preferred schedule.
+        </span>
       </div>
 
       <form className="search-form" onSubmit={handleSearch}>
-
         <div className="form-group">
           <label>Weekday</label>
-          <select value={weekday} onChange={e => setWeekday(e.target.value)}>
+          <select
+            value={weekday}
+            onChange={(e) => setWeekday(e.target.value)}
+          >
             <option value="">Select weekday</option>
             <option value="Monday">Monday</option>
             <option value="Tuesday">Tuesday</option>
@@ -87,7 +91,7 @@ const handleReset = () => {
           <label>Laboratory (Optional)</label>
           <select
             value={selectedLab}
-            onChange={e => setSelectedLab(e.target.value)}
+            onChange={(e) => setSelectedLab(e.target.value)}
           >
             <option value="All">All Laboratories</option>
             <option value="LAB01">Computer Lab 1</option>
@@ -104,7 +108,7 @@ const handleReset = () => {
           <input
             type="time"
             value={startTime}
-            onChange={e => setStartTime(e.target.value)}
+            onChange={(e) => setStartTime(e.target.value)}
           />
         </div>
 
@@ -113,41 +117,52 @@ const handleReset = () => {
           <input
             type="time"
             value={endTime}
-            onChange={e => setEndTime(e.target.value)}
+            onChange={(e) => setEndTime(e.target.value)}
           />
         </div>
 
         {error && <p className="search-error">{error}</p>}
 
         <div className="button-group">
-  <button className="search-button" type="submit">
-    Search Availability
-  </button>
+          <button
+            className="search-button"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? 'Searching...' : 'Search Availability'}
+          </button>
 
-  <button
-    className="reset-button"
-    type="button"
-    onClick={handleReset}
-  >
-    Clear
-  </button>
-</div>
-
-            </form>
+          <button
+            className="reset-button"
+            type="button"
+            onClick={handleReset}
+          >
+            Clear
+          </button>
+        </div>
+      </form>
 
       {hasSearched && (
         <div className="results-section">
           <h2>Search Results</h2>
 
-                    {results.length > 0 ? (
-            results.map(lab => (
+          {results.length > 0 ? (
+            results.map((lab) => (
               <div className="result-card" key={lab.id}>
                 <div>
                   <h3>{lab.name}</h3>
-                  <p>{lab.id} • {lab.block} • {lab.floor}</p>
+                  <p>
+                    {lab.id} • {lab.block} • {lab.floor}
+                  </p>
                 </div>
 
-                <span className="available-status">
+                <span
+                  className={
+                    lab.status === 'Available'
+                      ? 'available-status'
+                      : 'occupied-status'
+                  }
+                >
                   {lab.status}
                 </span>
               </div>
@@ -159,10 +174,8 @@ const handleReset = () => {
           )}
         </div>
       )}
-
     </div>
   )
 }
 
 export default Search
-

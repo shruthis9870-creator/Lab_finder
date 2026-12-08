@@ -54,7 +54,12 @@ function App() {
             ⌕ Search Availability
           </a>
 
-          <a href="#labs">▣ All Laboratories</a>
+          <a
+            href="#labs"
+            onClick={() => setCurrentPage('dashboard')}
+          >
+            All Laboratories
+          </a>
           <a href="#schedule">◷ Timetable</a>
         </nav>
 
@@ -65,114 +70,114 @@ function App() {
       </aside>
 
       {currentPage === 'dashboard' ? (
-  <main className="main-content" id="dashboard">
-        <header className="topbar">
-          <div>
-            <p className="welcome">LABORATORY MANAGEMENT</p>
-            <h1>Dashboard</h1>
-          </div>
-          <div className="profile">S</div>
-        </header>
-
-        <section className="intro">
-          <div>
-            <h2>Welcome to LabSlot 👋</h2>
-            <p>Find and check laboratory availability at a glance.</p>
-          </div>
-        </section>
-
-        <section className="availability-overview">
-  <p>Overall Lab Availability</p>
-  <h2>{availabilityPercentage}% Available</h2>
-
-  <div className="availability-bar">
-    <div
-      className="availability-fill"
-      style={{ width: `${availabilityPercentage}%` }}
-    ></div>
-  </div>
-
-  <small>{available} out of {labs.length} laboratories are available</small>
-</section>
-        
-        <section className="stats">
-          <div className="stat-card">
-            <div className="stat-icon purple">▦</div>
-            <p>Total Laboratories</p>
-            <h2>{labs.length}</h2>
-          </div>
-
-          <div className="stat-card">
-            <div className="stat-icon green">✓</div>
-            <p>Available Labs</p>
-            <h2>{available}</h2>
-          </div>
-
-          <div className="stat-card">
-            <div className="stat-icon orange">◷</div>
-            <p>Occupied Labs</p>
-            <h2>{occupied}</h2>
-          </div>
-        </section>
-
-        <section className="labs-section" id="labs">
-          <div className="section-heading">
+        <main className="main-content" id="dashboard">
+          <header className="topbar">
             <div>
-              <h2>Laboratories</h2>
-              <p>Overview of all campus laboratories</p>
+              <p className="welcome">LABORATORY MANAGEMENT</p>
+              <h1>Dashboard</h1>
             </div>
-            <span className="lab-count">{filteredLabs.length} Laboratories</span>
-          </div>
+            <div className="profile">S</div>
+          </header>
 
-          <div className="lab-controls">
-            <input
-              type="text"
-              placeholder="Search by lab name or ID..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
+          <section className="intro">
+            <div>
+              <h2>Welcome to LabSlot 👋</h2>
+              <p>Find and check laboratory availability at a glance.</p>
+            </div>
+          </section>
 
-            <select value={filter} onChange={e => setFilter(e.target.value)}>
-              <option value="All">All Labs</option>
-              <option value="Available">Available</option>
-              <option value="Occupied">Occupied</option>
-            </select>
-          </div>
+          <section className="availability-overview">
+            <p>Overall Lab Availability</p>
+            <h2>{availabilityPercentage}% Available</h2>
 
-          <div className="lab-grid">
-            {filteredLabs.length > 0 ? (
-              filteredLabs.map(lab => (
-                <div className="lab-card" key={lab.id}>
-                  <div className="lab-card-top">
-                    <span className="lab-symbol">⌘</span>
-                    <span className={`status ${lab.status.toLowerCase()}`}>
-  {lab.status === 'Available' ? '✓ Available' : '● Occupied'}
-</span>
+            <div className="availability-bar">
+              <div
+                className="availability-fill"
+                style={{ width: `${availabilityPercentage}%` }}
+              ></div>
+            </div>
+
+            <small>{available} out of {labs.length} laboratories are available</small>
+          </section>
+
+          <section className="stats">
+            <div className="stat-card">
+              <div className="stat-icon purple">▦</div>
+              <p>Total Laboratories</p>
+              <h2>{labs.length}</h2>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-icon green">✓</div>
+              <p>Available Labs</p>
+              <h2>{available}</h2>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-icon orange">◷</div>
+              <p>Occupied Labs</p>
+              <h2>{occupied}</h2>
+            </div>
+          </section>
+
+          <section className="labs-section" id="labs">
+            <div className="section-heading">
+              <div>
+                <h2>Laboratories</h2>
+                <p>Overview of all campus laboratories</p>
+              </div>
+              <span className="lab-count">{filteredLabs.length} Laboratories</span>
+            </div>
+
+            <div className="lab-controls">
+              <input
+                type="text"
+                placeholder="Search by lab name or ID..."
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
+
+              <select value={filter} onChange={e => setFilter(e.target.value)}>
+                <option value="All">All Labs</option>
+                <option value="Available">Available</option>
+                <option value="Occupied">Occupied</option>
+              </select>
+            </div>
+
+            <div className="lab-grid">
+              {filteredLabs.length > 0 ? (
+                filteredLabs.map(lab => (
+                  <div className="lab-card" key={lab.id}>
+                    <div className="lab-card-top">
+                      <span className="lab-symbol">⌘</span>
+                      <span className={`status ${lab.status.toLowerCase()}`}>
+                        {lab.status === 'Available' ? '✓ Available' : '● Occupied'}
+                      </span>
+                    </div>
+
+                    <p className="lab-id">{lab.id}</p>
+                    <h3>{lab.name}</h3>
+                    <p className="lab-block">{lab.block}</p>
+
+                    <div className="card-footer">
+                      <span>Laboratory status</span>
+                      <strong>{lab.status}</strong>
+                    </div>
                   </div>
+                ))
+              ) : (
+                <p className="no-results">No laboratories found.</p>
+              )}
+            </div>
+          </section>
 
-                  <p className="lab-id">{lab.id}</p>
-                  <h3>{lab.name}</h3>
-                  <p className="lab-block">{lab.block}</p>
-
-                  <div className="card-footer">
-                    <span>Laboratory status</span>
-                    <strong>{lab.status}</strong>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="no-results">No laboratories found.</p>
-            )}
-          </div>
-        </section>
-
-        <footer>© 2026 LabSlot | Laboratory Availability Finder</footer>
-            </main>
-) : (
-  <main className="main-content">
-    <Search />
-  </main>
-)}
+          <footer>© 2026 LabSlot | Laboratory Availability Finder</footer>
+        </main>
+      ) : (
+        <main className="main-content">
+          <Search />
+        </main>
+      )}
     </div>
   )
 }
