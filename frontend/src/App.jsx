@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import './App.css'
+import Search from './pages/Search'
 
 const labs = [
   { id: 'LAB01', name: 'Computer Lab 1', block: 'Block A', status: 'Available' },
@@ -12,6 +13,7 @@ const labs = [
 ]
 
 function App() {
+  const [currentPage, setCurrentPage] = useState('dashboard')
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('All')
 
@@ -36,7 +38,22 @@ function App() {
         <p className="menu-title">MENU</p>
 
         <nav>
-          <a className="active" href="#dashboard">▦ Dashboard</a>
+          <a
+            href="#dashboard"
+            className={currentPage === 'dashboard' ? 'active' : ''}
+            onClick={() => setCurrentPage('dashboard')}
+          >
+            ▦ Dashboard
+          </a>
+
+          <a
+            href="#search"
+            className={currentPage === 'search' ? 'active' : ''}
+            onClick={() => setCurrentPage('search')}
+          >
+            ⌕ Search Availability
+          </a>
+
           <a href="#labs">▣ All Laboratories</a>
           <a href="#schedule">◷ Timetable</a>
         </nav>
@@ -47,7 +64,8 @@ function App() {
         </div>
       </aside>
 
-      <main className="main-content" id="dashboard">
+      {currentPage === 'dashboard' ? (
+  <main className="main-content" id="dashboard">
         <header className="topbar">
           <div>
             <p className="welcome">LABORATORY MANAGEMENT</p>
@@ -149,7 +167,12 @@ function App() {
         </section>
 
         <footer>© 2026 LabSlot | Laboratory Availability Finder</footer>
-      </main>
+            </main>
+) : (
+  <main className="main-content">
+    <Search />
+  </main>
+)}
     </div>
   )
 }
