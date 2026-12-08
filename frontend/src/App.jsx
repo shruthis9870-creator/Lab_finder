@@ -242,19 +242,11 @@ function App() {
                     <div className="lab-card" key={lab.id}>
                       <div className="lab-card-top">
                         <span className="lab-symbol">▦</span>
-                        <span className={`status ${lab.status.toLowerCase()}`}>
-                          {lab.status}
-                        </span>
                       </div>
 
                       <p className="lab-id">{lab.id}</p>
                       <h3>{lab.name}</h3>
                       <p className="lab-block">{lab.block}</p>
-
-                      <div className="card-footer">
-                        <span>Laboratory status</span>
-                        <strong>{lab.status}</strong>
-                      </div>
                     </div>
                   ))
                 ) : (
