@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { computeLabAvailability } from '../utils/time.js'
 
 export const WEEKDAYS = [
   'Monday',
@@ -85,4 +86,23 @@ export async function fetchAllSchedules() {
   }
 
   return data ?? []
+}
+
+/**
+ * Retrieves laboratories and weekday schedules, then evaluates slot availability.
+ */
+export async function fetchLabAvailability({ weekday, startTime, endTime }) {
+  const [laboratories, schedules] = await Promise.all([
+    fetchLaboratories(),
+    fetchSchedulesByWeekday(weekday),
+  ])
+
+  const availability = computeLabAvailability(laboratories, schedules, startTime, endTime)
+  return {
+    weekday,
+    startTime,
+    endTime,
+    schedules,
+    ...availability,
+  }
 }

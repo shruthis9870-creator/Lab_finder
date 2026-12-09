@@ -1,9 +1,14 @@
-
-import { useState } from 'react'
-import { fetchAvailability } from '../services/api'
+import { useEffect, useState } from 'react'
+import {
+  fetchLabAvailability,
+  fetchLaboratories,
+  WEEKDAYS,
+} from '../services/labService'
+import { formatTimeShort } from '../utils/time'
 import './Search.css'
 
 function Search() {
+  const [laboratories, setLaboratories] = useState([])
   const [weekday, setWeekday] = useState('')
   const [startTime, setStartTime] = useState('')
   const [endTime, setEndTime] = useState('')
@@ -12,6 +17,28 @@ function Search() {
   const [results, setResults] = useState([])
   const [hasSearched, setHasSearched] = useState(false)
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    let ignore = false
+
+    async function loadLabs() {
+      try {
+        const data = await fetchLaboratories()
+        if (!ignore) {
+          setLaboratories(data)
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message || 'Unable to load laboratories.')
+        }
+      }
+    }
+
+    loadLabs()
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   const handleSearch = async (e) => {
     e.preventDefault()
@@ -31,7 +58,7 @@ function Search() {
     setHasSearched(false)
 
     try {
-      const data = await fetchAvailability({
+      const data = await fetchLabAvailability({
         weekday,
         startTime,
         endTime,
@@ -44,8 +71,8 @@ function Search() {
 
       setResults(filteredLabs)
       setHasSearched(true)
-    } catch (error) {
-      setError(error.message || 'Something went wrong.')
+    } catch (err) {
+      setError(err.message || 'Something went wrong.')
     } finally {
       setLoading(false)
     }
@@ -73,40 +100,44 @@ function Search() {
 
       <form className="search-form" onSubmit={handleSearch}>
         <div className="form-group">
-          <label>Weekday</label>
+          <label htmlFor="search-weekday">Weekday</label>
           <select
+            id="search-weekday"
+            name="weekday"
             value={weekday}
             onChange={(e) => setWeekday(e.target.value)}
           >
             <option value="">Select weekday</option>
-            <option value="Monday">Monday</option>
-            <option value="Tuesday">Tuesday</option>
-            <option value="Wednesday">Wednesday</option>
-            <option value="Thursday">Thursday</option>
-            <option value="Friday">Friday</option>
-            <option value="Saturday">Saturday</option>
+            {WEEKDAYS.map((day) => (
+              <option key={day} value={day}>
+                {day}
+              </option>
+            ))}
           </select>
         </div>
 
         <div className="form-group">
-          <label>Laboratory (Optional)</label>
+          <label htmlFor="search-lab">Laboratory (Optional)</label>
           <select
+            id="search-lab"
+            name="selectedLab"
             value={selectedLab}
             onChange={(e) => setSelectedLab(e.target.value)}
           >
             <option value="All">All Laboratories</option>
-            <option value="LAB01">Computer Lab 1</option>
-            <option value="LAB02">Computer Lab 2</option>
-            <option value="LAB03">AI & ML Lab</option>
-            <option value="LAB04">Programming Lab</option>
-            <option value="LAB05">Electronics Lab</option>
-            <option value="LAB06">Data Science Lab</option>
+            {laboratories.map((lab) => (
+              <option key={lab.id} value={lab.id}>
+                {lab.id} — {lab.name}
+              </option>
+            ))}
           </select>
         </div>
 
         <div className="form-group">
-          <label>Start Time</label>
+          <label htmlFor="search-start-time">Start Time</label>
           <input
+            id="search-start-time"
+            name="startTime"
             type="time"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
@@ -114,8 +145,10 @@ function Search() {
         </div>
 
         <div className="form-group">
-          <label>End Time</label>
+          <label htmlFor="search-end-time">End Time</label>
           <input
+            id="search-end-time"
+            name="endTime"
             type="time"
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
@@ -148,26 +181,34 @@ function Search() {
           <h2>Search Results</h2>
 
           {results.length > 0 ? (
-            results.map((lab) => (
-              <div className="result-card" key={lab.id}>
-                <div>
-                  <h3>{lab.name}</h3>
-                  <p>
-                    {lab.id} • {lab.block} • {lab.floor}
-                  </p>
-                </div>
+            results.map((lab) => {
+              const conflict = lab.conflictingSchedules?.[0]
+              const details = [lab.id, lab.block, lab.floor].filter(Boolean)
+              return (
+                <div className="result-card" key={lab.id}>
+                  <div>
+                    <h3>{lab.name}</h3>
+                    <p>{details.join(' • ')}</p>
+                    {conflict && (
+                      <p>
+                        Conflict: {conflict.subject_name || conflict.course_code || 'Scheduled'} (
+                        {formatTimeShort(conflict.start_time)}–{formatTimeShort(conflict.end_time)})
+                      </p>
+                    )}
+                  </div>
 
-                <span
-                  className={
-                    lab.status === 'Available'
-                      ? 'available-status'
-                      : 'occupied-status'
-                  }
-                >
-                  {lab.status}
-                </span>
-              </div>
-            ))
+                  <span
+                    className={
+                      lab.status === 'Available'
+                        ? 'available-status'
+                        : 'occupied-status'
+                    }
+                  >
+                    {lab.status}
+                  </span>
+                </div>
+              )
+            })
           ) : (
             <p className="no-results">
               No laboratories found for your selected criteria.

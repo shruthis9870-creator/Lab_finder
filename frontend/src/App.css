@@ -617,3 +617,93 @@ footer {
     flex-wrap: wrap;
   }
 }
+
+/* Slot Controls & Status States */
+
+.slot-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 650px) {
+  .slot-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+.control-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-field span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #777080;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.control-field input,
+.control-field select {
+  padding: 12px 14px;
+  border: 1px solid #e7e2eb;
+  border-radius: 10px;
+  background: white;
+  font-family: inherit;
+  font-size: 13px;
+  color: #514b5c;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.control-field input:focus,
+.control-field select:focus {
+  border-color: #a99bb4;
+  box-shadow: 0 0 0 3px rgba(169, 155, 180, 0.12);
+}
+
+.error-banner {
+  background: #f8ece8;
+  border: 1px solid #f0dcd5;
+  color: #a45e4f;
+  padding: 14px 18px;
+  border-radius: 11px;
+  margin-bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.error-banner button {
+  background: #81748f;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.range-warning {
+  background: #f5ece4;
+  border: 1px solid #ebd8c8;
+  color: #8c6343;
+  padding: 11px 14px;
+  border-radius: 9px;
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+
+.loading-state {
+  color: #777080;
+  font-size: 13px;
+  padding: 20px 0;
+}
