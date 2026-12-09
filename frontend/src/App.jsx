@@ -5,9 +5,14 @@ import Timetable from './Timetable'
 import {
   fetchAllSchedules,
   fetchLaboratories,
-  WEEKDAYS,
 } from './services/labService'
-import { computeLabAvailability, formatTimeShort } from './utils/time'
+import { computeLabAvailability } from './utils/time'
+
+const DEFAULT_SLOT = {
+  weekday: 'Monday',
+  startTime: '09:00',
+  endTime: '10:00',
+}
 
 const USAGE_DAYS = [
   { label: 'Mon', weekday: 'Monday' },
@@ -25,11 +30,7 @@ function App() {
   const [error, setError] = useState('')
   const [reloadCount, setReloadCount] = useState(0)
 
-  const [slotWeekday, setSlotWeekday] = useState('Monday')
-  const [slotStartTime, setSlotStartTime] = useState('09:00')
-  const [slotEndTime, setSlotEndTime] = useState('10:00')
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('All')
   const [activePage, setActivePage] = useState('dashboard')
 
   useEffect(() => {
@@ -65,13 +66,19 @@ function App() {
   }, [reloadCount])
 
   const daySchedules = useMemo(
-    () => schedules.filter((slot) => slot.weekday === slotWeekday),
-    [schedules, slotWeekday]
+    () => schedules.filter((slot) => slot.weekday === DEFAULT_SLOT.weekday),
+    [schedules]
   )
 
   const availability = useMemo(
-    () => computeLabAvailability(laboratories, daySchedules, slotStartTime, slotEndTime),
-    [laboratories, daySchedules, slotStartTime, slotEndTime]
+    () =>
+      computeLabAvailability(
+        laboratories,
+        daySchedules,
+        DEFAULT_SLOT.startTime,
+        DEFAULT_SLOT.endTime
+      ),
+    [laboratories, daySchedules]
   )
 
   const weeklyUsage = useMemo(() => {
@@ -92,17 +99,14 @@ function App() {
 
   const filteredLabs = useMemo(() => {
     const query = search.trim().toLowerCase()
-    return availability.labs.filter((lab) => {
-      const matchesSearch =
+    return laboratories.filter(
+      (lab) =>
         !query ||
         lab.name.toLowerCase().includes(query) ||
         lab.id.toLowerCase().includes(query) ||
         lab.block.toLowerCase().includes(query)
-
-      const matchesFilter = filter === 'All' || lab.status === filter
-      return matchesSearch && matchesFilter
-    })
-  }, [availability.labs, search, filter])
+    )
+  }, [laboratories, search])
 
   const availablePercent =
     laboratories.length > 0 && availability.isValidRange
@@ -269,7 +273,7 @@ function App() {
                   <div>
                     <h2>Lab Availability</h2>
                     <p>
-                      {slotWeekday} ({slotStartTime} – {slotEndTime})
+                      {DEFAULT_SLOT.weekday} ({DEFAULT_SLOT.startTime} – {DEFAULT_SLOT.endTime})
                     </p>
                   </div>
                 </div>
@@ -311,62 +315,10 @@ function App() {
               <div className="section-heading">
                 <div>
                   <h2>Laboratories</h2>
-                  <p>
-                    Availability for <strong>{slotWeekday}</strong> ({slotStartTime} –{' '}
-                    {slotEndTime})
-                  </p>
+                  <p>Overview of all campus laboratories</p>
                 </div>
                 <span className="lab-count">{filteredLabs.length} Laboratories</span>
               </div>
-
-              <div className="slot-controls">
-                <label className="control-field" htmlFor="dashboard-weekday">
-                  <span>Weekday</span>
-                  <select
-                    id="dashboard-weekday"
-                    name="weekday"
-                    value={slotWeekday}
-                    onChange={(e) => setSlotWeekday(e.target.value)}
-                    aria-label="Dashboard Weekday"
-                  >
-                    {WEEKDAYS.map((day) => (
-                      <option key={day} value={day}>
-                        {day}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="control-field" htmlFor="dashboard-start-time">
-                  <span>Start Time</span>
-                  <input
-                    id="dashboard-start-time"
-                    name="startTime"
-                    type="time"
-                    value={slotStartTime}
-                    onChange={(e) => setSlotStartTime(e.target.value)}
-                    aria-label="Dashboard Start Time"
-                  />
-                </label>
-
-                <label className="control-field" htmlFor="dashboard-end-time">
-                  <span>End Time</span>
-                  <input
-                    id="dashboard-end-time"
-                    name="endTime"
-                    type="time"
-                    value={slotEndTime}
-                    onChange={(e) => setSlotEndTime(e.target.value)}
-                    aria-label="Dashboard End Time"
-                  />
-                </label>
-              </div>
-
-              {!availability.isValidRange && (
-                <p className="range-warning" role="status">
-                  End time must be later than start time to check availability.
-                </p>
-              )}
 
               <div className="lab-controls">
                 <input
@@ -378,18 +330,6 @@ function App() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
-
-                <select
-                  id="dashboard-status-filter"
-                  name="statusFilter"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                  aria-label="Status Filter"
-                >
-                  <option value="All">All Labs</option>
-                  <option value="Available">Available</option>
-                  <option value="Occupied">Occupied</option>
-                </select>
               </div>
 
               {loading ? (
@@ -397,42 +337,21 @@ function App() {
               ) : (
                 <div className="lab-grid">
                   {filteredLabs.length > 0 ? (
-                    filteredLabs.map((lab) => {
-                      const conflict = lab.conflictingSchedules[0]
-                      return (
-                        <div className="lab-card" key={lab.id}>
-                          <div className="lab-card-top">
-                            <span className="lab-symbol">▦</span>
-                            <span className={`status ${lab.status.toLowerCase()}`}>
-                              {lab.status}
-                            </span>
-                          </div>
-
-                          <p className="lab-id">{lab.id}</p>
-                          <h3>{lab.name}</h3>
-                          <p className="lab-block">
-                            {lab.block}
-                            {lab.floor ? ` · ${lab.floor}` : ''}
-                            {lab.capacity ? ` · ${lab.capacity} seats` : ''}
-                          </p>
-
-                          <div className="card-footer">
-                            <span>
-                              {conflict
-                                ? conflict.subject_name ||
-                                  conflict.course_code ||
-                                  'Occupied slot'
-                                : 'Slot status'}
-                            </span>
-                            <strong>
-                              {conflict
-                                ? `${formatTimeShort(conflict.start_time)}–${formatTimeShort(conflict.end_time)}`
-                                : lab.status}
-                            </strong>
-                          </div>
+                    filteredLabs.map((lab) => (
+                      <div className="lab-card" key={lab.id}>
+                        <div className="lab-card-top">
+                          <span className="lab-symbol">▦</span>
                         </div>
-                      )
-                    })
+
+                        <p className="lab-id">{lab.id}</p>
+                        <h3>{lab.name}</h3>
+                        <p className="lab-block">
+                          {lab.block}
+                          {lab.floor ? ` · ${lab.floor}` : ''}
+                          {lab.capacity ? ` · ${lab.capacity} seats` : ''}
+                        </p>
+                      </div>
+                    ))
                   ) : (
                     <p className="no-results">No laboratories found.</p>
                   )}
