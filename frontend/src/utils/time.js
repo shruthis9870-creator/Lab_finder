@@ -13,6 +13,34 @@ export function toMinutes(timeStr) {
   return hours * 60 + minutes + seconds / 60
 }
 
+export function validateLabSearch(weekday, startTime, endTime)
+{
+  if (weekday === 'Sunday')
+  {
+    throw new Error('Laboratories are closed on Sundays.')
+  }
+
+  const startMinutes = toMinutes(startTime)
+  const endMinutes = toMinutes(endTime)
+
+  if (startMinutes === null || endMinutes === null || endMinutes <= startMinutes)
+  {
+    throw new Error('Please enter a valid time range.')
+  }
+
+  if (startMinutes < 510)
+  {
+    throw new Error('College labs are available from 8:30 AM.')
+  }
+
+  if (endMinutes > 990)
+  {
+    throw new Error('College labs close at 4:30 PM.')
+  }
+
+  return true
+}
+
 /**
  * Formats "HH:MM:SS" or "HH:MM" as "HH:MM".
  */
